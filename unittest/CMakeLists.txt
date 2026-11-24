@@ -29,6 +29,7 @@ set (SRC_FILES
     test_cube.c
     test_haddock.c
     test_mrc.c
+    test_map_fit.c
     test_dcd.c
     test_amber.c
     test_psf.c

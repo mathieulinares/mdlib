@@ -207,6 +207,8 @@ set(MD_ANALYSIS_FILES
   src/analysis/md_interaction.h
   src/analysis/md_mcs.c
   src/analysis/md_mcs.h
+  src/analysis/md_map_fit.c
+  src/analysis/md_map_fit.h
   src/analysis/md_pucker.c
   src/analysis/md_pucker.h
 )
