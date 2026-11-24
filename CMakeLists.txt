@@ -242,6 +242,8 @@ set(MD_IO_FILES
   src/io/md_csv.h
   src/io/md_cube.c
   src/io/md_cube.h
+  src/io/md_haddock.c
+  src/io/md_haddock.h
   src/io/md_mrc.c
   src/io/md_mrc.h
   src/io/md_dcd.c
