@@ -27,6 +27,7 @@ set (SRC_FILES
     test_handle.c
     test_edr.c
     test_cube.c
+    test_mrc.c
     test_dcd.c
     test_amber.c
     test_psf.c
