@@ -30,6 +30,7 @@ set (SRC_FILES
     test_haddock.c
     test_mrc.c
     test_map_fit.c
+    test_clash.c
     test_dcd.c
     test_amber.c
     test_psf.c
