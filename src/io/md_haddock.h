@@ -4,7 +4,9 @@
 // https://www.bonvinlab.org/software/haddock2.4/
 
 #include <stdbool.h>
+#include <stdint.h>
 #include <core/md_str.h>
+
 
 struct md_allocator_i;
 
@@ -31,9 +33,33 @@ typedef struct md_haddock_distance_restraint_t {
     double dist_plus;
 } md_haddock_distance_restraint_t;
 
+#define MD_HADDOCK_MAX_PARTNERS 16
+
+typedef struct md_haddock_partner_t {
+    char chain[8];
+    char pdb_file[256];
+} md_haddock_partner_t;
+
+// The settings of a HADDOCK 2.4 job file (the JSON written by the web server). Only the settings that describe the
+// run are read. The restraint tables are the text of the job, and are allocated from the allocator given to the reader.
+typedef struct md_haddock_job_t {
+    char fileroot[128];
+    char clust_meth[16];
+    double clust_cutoff;
+    int64_t clust_size;
+    bool crossdock;
+    md_haddock_partner_t partners[MD_HADDOCK_MAX_PARTNERS];
+    size_t num_partners;
+    md_str_t unambig_tbl;
+    md_str_t ambig_tbl;
+} md_haddock_job_t;
+
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+// Reads a HADDOCK job file. Returns false if the text is not a JSON object. Free the restraint tables with the allocator.
+bool md_haddock_job_deserialize(md_haddock_job_t* job, md_str_t json, struct md_allocator_i* alloc);
 
 // Reads the energies of the first model in the PDB data. Returns false if it carries no energy block.
 bool md_haddock_energy_deserialize(md_haddock_energy_t* energy, md_str_t pdb);

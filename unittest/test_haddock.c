@@ -122,3 +122,29 @@ UTEST(haddock, distance_restraints_skip_ambiguous_and_malformed) {
     md_haddock_distance_restraint_t r[4];
     EXPECT_EQ(0u, md_haddock_distance_restraints_parse(r, MD_COUNTOF(r), md_str_from_cstr(ambig_tbl)));
 }
+
+UTEST(haddock, job_deserialize_settings_and_partners) {
+    char job[] =
+        "{\"fileroot\":\"complex\",\"clust_meth\":\"FCC\",\"clust_cutoff\":0.75,\"clust_size\":4,\"crossdock\":true,"
+        "\"partners\":{\"1\":{\"chain\":\"A\",\"pdb_file\":\"protein1.pdb\"},\"2\":{\"chain\":\"B\",\"pdb_file\":\"protein2.pdb\"}},"
+        "\"unambigtblfile\":\"assi ( segid A and resid 1 ) ( segid B and resid 2 ) 30.0 30.0 0.0\",\"tblfile\":null}";
+
+    md_allocator_i* alloc = md_get_heap_allocator();
+    md_haddock_job_t job_out;
+    ASSERT_TRUE(md_haddock_job_deserialize(&job_out, md_str_from_cstr(job), alloc));
+    EXPECT_STREQ("complex", job_out.fileroot);
+    EXPECT_STREQ("FCC", job_out.clust_meth);
+    EXPECT_NEAR(job_out.clust_cutoff, 0.75, 1e-9);
+    EXPECT_EQ(4, job_out.clust_size);
+    EXPECT_TRUE(job_out.crossdock);
+    ASSERT_EQ(2u, job_out.num_partners);
+    EXPECT_STREQ("A", job_out.partners[0].chain);
+    EXPECT_STREQ("protein2.pdb", job_out.partners[1].pdb_file);
+    const char* expected_tbl = "assi ( segid A and resid 1 ) ( segid B and resid 2 ) 30.0 30.0 0.0";
+    ASSERT_EQ(strlen(expected_tbl), job_out.unambig_tbl.len);
+    EXPECT_EQ(0, strncmp(job_out.unambig_tbl.ptr, expected_tbl, job_out.unambig_tbl.len));
+
+    EXPECT_EQ(0u, job_out.ambig_tbl.len);
+    md_free_str(alloc, job_out.unambig_tbl);
+}
+

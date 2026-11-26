@@ -2,6 +2,7 @@
 
 #include "core/md_allocator.h"
 #include "core/md_file.h"
+#include "core/md_json.h"
 #include "core/md_log.h"
 
 #include <stdint.h>
@@ -286,3 +287,37 @@ size_t md_haddock_ensemble_write(md_str_t out_path, const md_str_t* in_paths, si
 
     return ok ? count : 0;
 }
+
+bool md_haddock_job_deserialize(md_haddock_job_t* job, md_str_t json, md_allocator_i* alloc) {
+    MD_ASSERT(job);
+    MD_ASSERT(alloc);
+    memset(job, 0, sizeof(*job));
+
+    md_json_error_t err = {0};
+    md_json_t* doc = md_json_parse(json, alloc, &err);
+    if (!doc) return false;
+    const md_json_val_t root = md_json_root(doc);
+    if (md_json_type(root) != MD_JSON_TYPE_OBJECT) {
+        md_json_free(doc, alloc);
+        return false;
+    }
+
+    md_json_string_copy(job->fileroot, sizeof(job->fileroot), md_json_get(root, MD_STR_LIT("fileroot")));
+    md_json_string_copy(job->clust_meth, sizeof(job->clust_meth), md_json_get(root, MD_STR_LIT("clust_meth")));
+    md_json_f64(&job->clust_cutoff, md_json_get(root, MD_STR_LIT("clust_cutoff")));
+    md_json_i64(&job->clust_size, md_json_get(root, MD_STR_LIT("clust_size")));
+    md_json_bool(&job->crossdock, md_json_get(root, MD_STR_LIT("crossdock")));
+    job->unambig_tbl = md_json_string(md_json_get(root, MD_STR_LIT("unambigtblfile")), alloc);
+    job->ambig_tbl = md_json_string(md_json_get(root, MD_STR_LIT("tblfile")), alloc);
+
+    const md_json_val_t partners = md_json_get(root, MD_STR_LIT("partners"));
+    for (md_json_val_t p = md_json_first(partners); md_json_valid(p) && job->num_partners < MD_HADDOCK_MAX_PARTNERS; p = md_json_next(p)) {
+        md_haddock_partner_t* out = &job->partners[job->num_partners++];
+        md_json_string_copy(out->chain, sizeof(out->chain), md_json_get(p, MD_STR_LIT("chain")));
+        md_json_string_copy(out->pdb_file, sizeof(out->pdb_file), md_json_get(p, MD_STR_LIT("pdb_file")));
+    }
+
+    md_json_free(doc, alloc);
+    return true;
+}
+
